@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MASTER - Hasil Nilai Ujian SMPN 3 Besuki</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: linear-gradient(135deg, #4ade80 0%, #fde047 50%, #1e1b4b 100%);
+            background-attachment: fixed;
+            color: #000000 !important;
+        }
+        h1, h2, h3, h4, h5, p, span, label, input, select, button {
+            color: #000000 !important;
+        }
+        .card-custom {
+            background-color: rgba(255, 255, 255, 0.85);
+            border: 2px solid #000000;
+            backdrop-filter: blur(5px);
+        }
+        .input-custom {
+            background-color: #fefce8;
+            border: 1.5px solid #000000;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-16">
+
+    <div class="max-w-4xl mx-auto px-4 mt-8">
+        
+        <div class="card-custom rounded-3xl p-6 mb-6 flex flex-col items-center text-center shadow-lg">
+            <img src="https://i.ibb.co.com/CKhwH1pw/LOGO.png" alt="LOGO" class="h-20 w-auto mb-3">
+            <h1 class="text-2xl font-black tracking-tight uppercase">Sistem Informasi Hasil Ujian</h1>
+            <p class="text-sm font-bold tracking-wide uppercase mt-1">SMP Negeri 3 Besuki</p>
+            <span class="text-xs bg-yellow-300 px-3 py-1 rounded-full font-black mt-3 border border-black animate-pulse uppercase">Master Panel (Guru)</span>
+        </div>
+
+        <div class="card-custom p-1.5 rounded-2xl flex space-x-2 mb-6 shadow-md">
+            <button id="btn-siswa" onclick="switchTab('siswa')" class="flex-1 py-3 px-4 rounded-xl font-extrabold text-xs transition duration-200 bg-yellow-400 border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                🔍 CEK NILAI SISWA
+            </button>
+            <button id="btn-admin" onclick="switchTab('admin')" class="flex-1 py-3 px-4 rounded-xl font-extrabold text-xs transition duration-200 hover:bg-white">
+                ⚙️ PANEL ADMIN
+            </button>
+        </div>
+
+        <div id="section-siswa" class="block space-y-6">
+            <div class="card-custom rounded-3xl p-6 shadow-xl">
+                <div class="border-l-8 border-black pl-3 mb-5">
+                    <h2 class="text-lg font-black uppercase">Pencarian Nilai</h2>
+                    <p class="text-xs font-bold opacity-70 tracking-tight">Gunakan Nama Lengkap dan Password Anda.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-black uppercase mb-1">Nama Lengkap Siswa</label>
+                        <input type="text" id="search-nama" placeholder="Ketik nama lengkap..." class="w-full p-3 input-custom rounded-xl font-bold">
+                    </div>
+                    
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-black uppercase mb-1">🔑 Password Anda</label>
+                        <input type="password" id="search-pin" placeholder="Bikin baru jika belum pernah..." class="w-full p-3 input-custom rounded-xl font-black tracking-widest bg-yellow-50">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-black uppercase mb-1">Kelas</label>
+                        <select id="search-kelas" class="dropdown-kelas w-full p-3 input-custom rounded-xl font-bold"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black uppercase mb-1">Semester</label>
+                        <select id="search-semester" class="w-full p-3 input-custom rounded-xl font-bold">
+                            <option value="1">Semester 1 (Ganjil)</option>
+                            <option value="2">Semester 2 (Genap)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black uppercase mb-1">Tahun Pelajaran</label>
+                        <select id="search-tapel" class="dropdown-tapel w-full p-3 input-custom rounded-xl font-bold"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black uppercase mb-1">Jenis Ujian</label>
+                        <select id="search-jenis" class="w-full p-3 input-custom rounded-xl font-bold">
+                            <option value="UH">UH</option>
+                            <option value="UTS">UTS</option>
+                            <option value="SAS">SAS</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-black uppercase mb-1">Mata Pelajaran</label>
+                        <select id="search-mapel" class="w-full p-3 input-custom rounded-xl font-black bg-green-50"></select>
+                    </div>
+                </div>
+
+                <button onclick="cariNilaiSiswa()" class="w-full mt-6 bg-green-500 hover:bg-green-400 font-black py-4 px-4 rounded-xl border-2 border-black shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] uppercase text-sm tracking-widest transition transform active:translate-y-1 active:shadow-none">
+                    TAMPILKAN HASIL NILAI
+                </button>
+            </div>
+
+            <div id="hasil-pencarian" class="hidden space-y-4">
+                <div id="box-nilai-tunggal"></div>
+            </div>
+        </div>
+
+        <div id="section-admin" class="hidden space-y-6">
+            
+            <div class="card-custom p-6 rounded-3xl border-4 border-black">
+                <h2 class="text-xl font-black mb-1 uppercase tracking-tighter italic">🚀 Bagikan Ke HP Siswa</h2>
+                <p class="text-xs font-bold mb-4">Pastikan data sudah disimpan sebelum mendownload file untuk siswa.</p>
+                <button onclick="unduhAplikasiSiswa()" class="w-full bg-white hover:bg-yellow-200 font-black py-4 rounded-xl border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] uppercase text-xs transition">
+                    📦 DOWNLOAD APLIKASI SISWA (.HTML)
+                </button>
+            </div>
+
+            <div class="card-custom p-6 rounded-3xl space-y-4 shadow-lg">
+                <h2 class="text-lg font-black uppercase italic border-b-2 border-black pb-2">📥 Kelola Data Excel</h2>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <select id="upload-kelas" class="dropdown-kelas p-2.5 input-custom rounded-lg font-bold text-xs"></select>
+                    <select id="upload-semester" class="p-2.5 input-custom rounded-lg font-bold text-xs"><option value="1">Smt 1</option><option value="2">Smt 2</option></select>
+                    <select id="upload-tapel" class="dropdown-tapel p-2.5 input-custom rounded-lg font-bold text-xs"></select>
+                    <select id="upload-jenis" class="p-2.5 input-custom rounded-lg font-bold text-xs"><option value="UH">UH</option><option value="UTS">UTS</option><option value="SAS">SAS</option></select>
+                    <select id="upload-mapel" class="sm:col-span-2 p-2.5 input-custom rounded-lg font-black text-xs bg-yellow-50"></select>
+                </div>
+                
+                <input type="file" id="excel-file" accept=".xlsx, .xls" class="w-full text-xs font-black mt-2">
+                
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <button onclick="prosesUploadExcel()" class="flex-1 bg-yellow-400 hover:bg-yellow-300 font-black py-3.5 rounded-xl border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] text-xs uppercase tracking-tight transition">
+                        💾 SIMPAN EXCEL KE LAPTOP
+                    </button>
+                    <button onclick="hapusDataExcelSpesifik()" class="flex-1 bg-red-400 hover:bg-red-300 font-black py-3.5 rounded-xl border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] text-xs uppercase tracking-tight transition">
+                        🗑️ HAPUS DATA EXCEL TERPILIH
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-custom p-6 rounded-3xl space-y-4">
+                <h2 class="text-md font-black uppercase">📂 Backup & Restore Keseluruhan</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <button onclick="eksporBackupData()" class="bg-blue-300 p-3 rounded-xl border-2 border-black font-black text-xs uppercase shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">Backup (.json)</button>
+                    <div class="flex flex-col gap-2">
+                        <input type="file" id="backup-file" accept=".json" class="text-xxs font-bold">
+                        <button onclick="imporBackupData()" class="bg-green-300 p-3 rounded-xl border-2 border-black font-black text-xs uppercase shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">Restore</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-custom p-4 rounded-xl text-center bg-red-50">
+                <button onclick="hapusSemuaData()" class="w-full bg-slate-200 hover:bg-slate-300 font-black py-2 rounded-lg border border-black text-xs uppercase">
+                    ⚠️ RESET TOTAL SELURUH DATA DATABASE
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const daftarKelas = ["7A","7B","7C","7D","8A","8B","8C","8D","9A","9B","9C","9D"];
+        const daftarMapel = {
+            "pai": "PAI", "pp": "PP", "indonesia": "BAHASA INDONESIA", "inggris": "BAHASA INGGRIS",
+            "ipa": "IPA", "ips": "IPS", "matematika": "MATEMATIKA", "informatika": "INFORMATIKA",
+            "pjok": "PJOK", "seni": "SENI BUDAYA", "daerah": "BAHASA DAERAH"
+        };
+        const KKM = 75;
+        let daftarTapel = ["2025/2026", "2026/2027", "2027/2028"];
+        let dbNilai = JSON.parse(localStorage.getItem('dbNilaiSMPN3_V9')) || {};
+
+        window.onload = function() {
+            let savedTapel = localStorage.getItem('daftarTapelSMPN3_V9');
+            if (savedTapel) daftarTapel = JSON.parse(savedTapel);
+            renderDropdownKelas();
+            renderDropdownTapel();
+            renderDropdownMapel();
+        };
+
+        function renderDropdownKelas() {
+            document.querySelectorAll('.dropdown-kelas').forEach(select => {
+                select.innerHTML = '';
+                daftarKelas.forEach(k => {
+                    let opt = document.createElement('option');
+                    opt.value = k; opt.textContent = "Kelas " + k;
+                    select.appendChild(opt);
+                });
+            });
+        }
+
+        function renderDropdownTapel() {
+            document.querySelectorAll('.dropdown-tapel').forEach(select => {
+                select.innerHTML = '';
+                daftarTapel.forEach(t => {
+                    let opt = document.createElement('option');
+                    opt.value = t; opt.textContent = t;
+                    select.appendChild(opt);
+                });
+            });
+            localStorage.setItem('daftarTapelSMPN3_V9', JSON.stringify(daftarTapel));
+        }
+
+        function renderDropdownMapel() {
+            const selectUpload = document.getElementById('upload-mapel');
+            const selectSearch = document.getElementById('search-mapel');
+            selectUpload.innerHTML = ''; selectSearch.innerHTML = '';
+            Object.keys(daftarMapel).forEach(key => {
+                let text = "MAPEL: " + daftarMapel[key];
+                let opt1 = document.createElement('option'); opt1.value = key; opt1.textContent = text;
+                selectUpload.appendChild(opt1);
+                let opt2 = document.createElement('option'); opt2.value = key; opt2.textContent = text;
+                selectSearch.appendChild(opt2);
+            });
+        }
+
+        function switchTab(tab) {
+            const siswa = document.getElementById('section-siswa');
+            const admin = document.getElementById('section-admin');
+            const bSiswa = document.getElementById('btn-siswa');
+            const bAdmin = document.getElementById('btn-admin');
+            if(tab === 'siswa') {
+                siswa.classList.replace('hidden', 'block'); admin.classList.replace('block', 'hidden');
+                bSiswa.className = "flex-1 py-3 px-4 rounded-xl font-extrabold text-xs transition duration-200 bg-yellow-400 border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]";
+                bAdmin.className = "flex-1 py-3 px-4 rounded-xl font-extrabold text-xs transition duration-200";
+            } else {
+                admin.classList.replace('hidden', 'block'); siswa.classList.replace('block', 'hidden');
+                bAdmin.className = "flex-1 py-3 px-4 rounded-xl font-extrabold text-xs transition duration-200 bg-yellow-400 border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]";
+                bSiswa.className = "flex-1 py-3 px-4 rounded-xl font-extrabold text-xs transition duration-200";
+            }
+        }
+
+        function prosesUploadExcel() {
+            const fileInput = document.getElementById('excel-file');
+            const kelas = document.getElementById('upload-kelas').value;
+            const semester = document.getElementById('upload-semester').value;
+            const tapel = document.getElementById('upload-tapel').value;
+            const jenis = document.getElementById('upload-jenis').value;
+            const mapelDipilih = document.getElementById('upload-mapel').value;
+
+            if (!fileInput.files[0]) return alert("Pilih file Excel!");
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(sheet);
+
+                    const keyStorage = kelas + "_" + semester + "_" + tapel + "_" + jenis;
+                    if (!dbNilai[keyStorage]) dbNilai[keyStorage] = {};
+
+                    let counter = 0;
+                    rows.forEach(row => {
+                        let namaCol = Object.keys(row).find(k => {
+                            let ck = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+                            return ck === 'namasiswa' || ck === 'nama';
+                        });
+                        let nilaiCol = Object.keys(row).find(k => {
+                            let ck = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+                            return ck === 'nilai' || ck === mapelDipilih;
+                        });
+
+                        if(namaCol && nilaiCol) {
+                            const namaSiswa = row[namaCol].toString().trim().toUpperCase();
+                            const skorNilai = row[nilaiCol] || '-';
+                            if (!dbNilai[keyStorage][namaSiswa]) dbNilai[keyStorage][namaSiswa] = { nilai: {} };
+                            dbNilai[keyStorage][namaSiswa].nilai[mapelDipilih] = skorNilai;
+                            counter++;
+                        }
+                    });
+
+                    localStorage.setItem('dbNilaiSMPN3_V9', JSON.stringify(dbNilai));
+                    alert("Data Berhasil Disimpan!");
+                    fileInput.value = "";
+                } catch(err) { alert("Error: " + err.message); }
+            };
+            reader.readAsArrayBuffer(fileInput.files[0]);
+        }
+
+        function hapusDataExcelSpesifik() {
+            const kelas = document.getElementById('upload-kelas').value;
+            const semester = document.getElementById('upload-semester').value;
+            const tapel = document.getElementById('upload-tapel').value;
+            const jenis = document.getElementById('upload-jenis').value;
+            const mapelDipilih = document.getElementById('upload-mapel').value;
+
+            const keyStorage = kelas + "_" + semester + "_" + tapel + "_" + jenis;
+
+            if (!dbNilai[keyStorage]) {
+                return alert("Data tidak ditemukan!");
+            }
+
+            const konfirmasi = confirm(`Apakah Anda yakin ingin menghapus nilai mata pelajaran "${daftarMapel[mapelDipilih].toUpperCase()}" untuk Kelas ${kelas}?`);
+            
+            if (konfirmasi) {
+                let count = 0;
+                Object.keys(dbNilai[keyStorage]).forEach(siswa => {
+                    if (dbNilai[keyStorage][siswa].nilai && dbNilai[keyStorage][siswa].nilai[mapelDipilih] !== undefined) {
+                        delete dbNilai[keyStorage][siswa].nilai[mapelDipilih];
+                        count++;
+                    }
+                });
+
+                localStorage.setItem('dbNilaiSMPN3_V9', JSON.stringify(dbNilai));
+                alert(`Berhasil menghapus nilai mapel ${daftarMapel[mapelDipilih]} untuk ${count} siswa.`);
+            }
+        }
+
+        function cariNilaiSiswa() {
+            const nama = document.getElementById('search-nama').value.trim().toUpperCase();
+            const inputPin = document.getElementById('search-pin').value.trim();
+            const kelas = document.getElementById('search-kelas').value;
+            const semester = document.getElementById('search-semester').value;
+            const tapel = document.getElementById('search-tapel').value;
+            const jenis = document.getElementById('search-jenis').value;
+            const mapelSiswa = document.getElementById('search-mapel').value;
+            const box = document.getElementById('hasil-pencarian');
+            const containerTunggal = document.getElementById('box-nilai-tunggal');
+
+            const keyStorage = kelas + "_" + semester + "_" + tapel + "_" + jenis;
+            const dataSiswa = dbNilai[keyStorage] ? dbNilai[keyStorage][nama] : null;
+
+            if(dataSiswa) {
+                let localPassKey = "pass_" + keyStorage + "_" + nama;
+                let savedPassword = localStorage.getItem(localPassKey);
+
+                if(!savedPassword) {
+                    localStorage.setItem(localPassKey, inputPin);
+                    alert("PASSWORD BERHASIL DIBUAT!");
+                } else if (savedPassword !== inputPin) {
+                    alert("PASSWORD SALAH!");
+                    return;
+                }
+
+                let score = (dataSiswa.nilai && dataSiswa.nilai[mapelSiswa] !== undefined) ? dataSiswa.nilai[mapelSiswa] : '-';
+                let isRemed = score !== '-' && !isNaN(score) && score < KKM;
+                
+                containerTunggal.innerHTML = `
+                    <div class="${isRemed ? 'bg-red-200' : 'bg-green-200'} rounded-2xl p-6 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+                        <h3 class="text-xl font-black uppercase underline border-black pb-2 mb-4">${nama}</h3>
+                        <div class="flex justify-between items-end">
+                            <div>
+                                <p class="text-xs font-black uppercase">Mata Pelajaran:</p>
+                                <h4 class="text-md font-black uppercase text-indigo-900">${daftarMapel[mapelSiswa]}</h4>
+                                <p class="text-xxs font-bold mt-2">${jenis} • KELAS ${kelas} • SMT ${semester}</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-5xl font-black">${score}</span>
+                                <p class="text-xxs font-black uppercase mt-1 border-t-2 border-black">${isRemed ? 'REMEDIAL' : 'LULUS KKM'}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                box.classList.replace('hidden', 'block');
+            } else { alert("Data Tidak Ditemukan!"); }
+        }
+
+        function eksporBackupData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dbNilai));
+            const dl = document.createElement('a');
+            dl.setAttribute("href", dataStr);
+            dl.setAttribute("download", "BACKUP_NILAI_SMPN3.json");
+            dl.click();
+        }
+
+        function imporBackupData() {
+            const file = document.getElementById('backup-file').files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                dbNilai = JSON.parse(e.target.result);
+                localStorage.setItem('dbNilaiSMPN3_V9', JSON.stringify(dbNilai));
+                alert("Restored!");
+            };
+            reader.readAsText(file);
+        }
+
+        function hapusSemuaData() {
+            if(confirm("Apakah Anda yakin ingin mereset total seluruh database?")) {
+                dbNilai = {}; localStorage.removeItem('dbNilaiSMPN3_V9'); alert("Database kosong!");
+                location.reload();
+            }
+        }
+
+        function unduhAplikasiSiswa() {
+            const isiHtmlSiswa = `<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HASIL UJIAN SISWA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: linear-gradient(135deg, #4ade80, #fde047, #1e1b4b); background-attachment: fixed; color: #000; }
+        * { color: #000 !important; }
+        .card { background: rgba(255,255,255,0.9); border: 2px solid #000; }
+        .inp { background: #fefce8; border: 1.5px solid #000; }
+    </style>
+</head>
+<body class="p-4">
+    <div class="max-w-md mx-auto space-y-4">
+        <div class="card p-4 rounded-2xl text-center">
+            <img src="https://i.ibb.co.com/CKhwH1pw/LOGO.png" class="h-16 mx-auto mb-2">
+            <h1 class="font-black uppercase text-sm">Hasil Nilai Ujian SMPN 3 Besuki</h1>
+        </div>
+        <div class="card p-5 rounded-2xl space-y-3">
+            <input type="text" id="snama" placeholder="Nama Lengkap..." class="w-full p-2 inp rounded-lg font-bold">
+            <input type="password" id="spass" placeholder="Password Anda..." class="w-full p-2 inp rounded-lg font-bold">
+            <div class="grid grid-cols-2 gap-2 text-xxs">
+                <select id="skelas" class="p-2 inp rounded-lg font-bold">${daftarKelas.map(k=>`<option value="${k}">Kelas ${k}</option>`).join('')}</select>
+                <select id="ssmt" class="p-2 inp rounded-lg font-bold"><option value="1">SMT 1</option><option value="2">SMT 2</option></select>
+                <select id="stapel" class="p-2 inp rounded-lg font-bold">${daftarTapel.map(t=>`<option value="${t}">${t}</option>`).join('')}</select>
+                <select id="sjenis" class="p-2 inp rounded-lg font-bold"><option value="UH">UH</option><option value="UTS">UTS</option><option value="SAS">SAS</option></select>
+            </div>
+            <select id="smapel" class="w-full p-2 inp rounded-lg font-black bg-yellow-100">${Object.keys(daftarMapel).map(m=>`<option value="${m}">${daftarMapel[m]}</option>`).join('')}</select>
+            <button onclick="cek()" class="w-full bg-green-400 py-3 rounded-xl border-2 border-black font-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">LIHAT NILAI</button>
+        </div>
+        <div id="res" class="hidden"></div>
+    </div>
+    <script>
+        const db = ${JSON.stringify(dbNilai)};
+        const mapelMap = ${JSON.stringify(daftarMapel)};
+        function cek() {
+            const n = document.getElementById('snama').value.toUpperCase();
+            const p = document.getElementById('spass').value;
+            const k = document.getElementById('skelas').value + "_" + document.getElementById('ssmt').value + "_" + document.getElementById('stapel').value + "_" + document.getElementById('sjenis').value;
+            const m = document.getElementById('smapel').value;
+            const data = db[k] ? db[k][n] : null;
+            if(data) {
+                let pk = "pass_"+k+"_"+n;
+                let sp = localStorage.getItem(pk);
+                if(!sp) { localStorage.setItem(pk, p); alert("Password Dibuat!"); }
+                else if(sp !== p) { alert("Salah Password!"); return; }
+                let sc = (data.nilai && data.nilai[m] !== undefined) ? data.nilai[m] : '-';
+                let isR = sc !== '-' && !isNaN(sc) && sc < 75;
+                document.getElementById('res').innerHTML = '<div class="card p-6 rounded-2xl border-4 '+(isR?'bg-red-200':'bg-green-200')+'"> <h3 class="font-black underline mb-2">'+n+'</h3> <p class="font-black text-blue-800">'+mapelMap[m]+'</p> <div class="flex justify-between items-center"> <span class="text-5xl font-black">'+sc+'</span> <span class="text-xs font-black">'+(sc===\'-\'?\'KOSONG\':(isR?\'REMEDIAL\':\'LULUS\'))+'</span> </div> </div>';
+                document.getElementById('res').classList.remove('hidden');
+            } else { alert("Data Kosong!"); }
+        }
+    <\/script>
+</body>
+</html>`;
+            const blob = new Blob([isiHtmlSiswa], { type: "text/html" });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = "Cek_Nilai_SMPN3_Besuki.html";
+            link.click();
+        }
+    </script>
+</body>
+</html>
